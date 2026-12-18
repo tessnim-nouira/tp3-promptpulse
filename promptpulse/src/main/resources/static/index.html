@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PromptPulse — Gouvernance IA NovaStack</title>
+    <style>
+        :root {
+            --sidebar-bg: #F6F3EC;
+            --sidebar-border: rgba(25, 38, 30, 0.08);
+            --forest: #1B4332;
+            --forest-hover: #143326;
+            --mint-grad: linear-gradient(90deg, #D5EAD9 0%, #E8F4EB 100%);
+            --ink: #1B241F;
+            --muted: #5F6962;
+            --card-bg: rgba(255, 255, 255, 0.74);
+            --card-border: rgba(25, 38, 30, 0.08);
+            --pill-bg: rgba(255, 255, 255, 0.85);
+            --lav-bg: #E6E3F8;
+            --lav-ink: #4A437A;
+            --mint-bg: #D9EFE0;
+            --mint-ink: #185B37;
+            --peach-bg: #FDE7CE;
+            --peach-ink: #9A4D0D;
+            --rose-bg: #FADBD8;
+            --rose-ink: #9E2A2B;
+            --sand-bg: #EFECE3;
+            --sand-ink: #4B534E;
+            --serif: Georgia, 'Times New Roman', serif;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: var(--sans);
+            color: var(--ink);
+            background:
+                    radial-gradient(circle at 15% 18%, rgba(246, 231, 214, 0.78) 0%, transparent 48%),
+                    radial-gradient(circle at 86% 14%, rgba(226, 223, 247, 0.75) 0%, transparent 46%),
+                    radial-gradient(circle at 82% 85%, rgba(215, 239, 224, 0.65) 0%, transparent 46%),
+                    #FBF9F5;
+            background-attachment: fixed;
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar CampusDocs */
+        .sidebar {
+            width: 242px;
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .brand {
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            padding: 0 8px;
+        }
+
+        .primary-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 9999px;
+            background: var(--forest);
+            color: #FFFFFF;
+            font-family: var(--sans);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+            box-shadow: 0 4px 12px rgba(27, 67, 50, 0.16);
+        }
+
+        .primary-cta:hover {
+            background: var(--forest-hover);
+            transform: translateY(-1px);
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 9999px;
+            background: transparent;
+            color: #313B35;
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(27, 67, 50, 0.06);
+        }
+
+        .nav-item.active {
+            background: var(--mint-grad);
+            color: var(--forest);
+            font-weight: 600;
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.55);
+            border: 1px solid var(--card-border);
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .sidebar-footer strong {
+            display: block;
+            color: var(--ink);
+            font-size: 12.5px;
+            margin-bottom: 2px;
+        }
+
+        /* Main Area */
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 34px 44px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .view {
+            display: none;
+            max-width: 1060px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .view-assistant.active {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 74px);
+        }
+
+        /* Header */
+        .space-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            background: var(--lav-bg);
+            color: var(--lav-ink);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-family: var(--serif);
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 6px;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+
+        .page-subtitle {
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* Segmented Pill Bar */
+        .segmented-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 9999px;
+            padding: 6px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 18px rgba(24, 34, 28, 0.03);
+        }
+
+        .seg-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .seg-tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-family: var(--sans);
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .seg-tab:hover {
+            color: var(--ink);
+        }
+
+        .seg-tab.active {
+            background: var(--forest);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        /* Search Pill */
+        .search-pill-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid var(--card-border);
+            border-radius: 9999px;
+            padding: 6px 8px 6px 16px;
+            box-shadow: 0 4px 18px rgba(24, 34, 28, 0.03);
+        }
+
+        .search-pill-wrap input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: var(--sans);
+            font-size: 13.5px;
+            color: var(--ink);
+            width: 220px;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 20px 22px;
+            box-shadow: 0 6px 24px rgba(24, 34, 28, 0.035);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px 18px;
+        }
+
+        .stat-label {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.1;
+        }
+
+        .stat-note {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 3px;
+        }
+
+        .section-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Engineer Row (style CampusDocs Utilisateurs) */
+        .entity-row {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .entity-row:hover {
+            box-shadow: 0 6px 20px rgba(24, 34, 28, 0.05);
+        }
+
+        .entity-main {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .entity-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .entity-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-right: 4px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .badge-lav { background: var(--lav-bg); color: var(--lav-ink); }
+        .badge-mint { background: var(--mint-bg); color: var(--mint-ink); }
+        .badge-peach { background: var(--peach-bg); color: var(--peach-ink); }
+        .badge-rose { background: var(--rose-bg); color: var(--rose-ink); }
+        .badge-sand { background: var(--sand-bg); color: var(--sand-ink); }
+
+        .quota-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            max-width: 440px;
+        }
+
+        .progress-track {
+            width: 100%;
+            max-width: 440px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #EAE5DA;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.35s ease;
+        }
+
+        .fill-normal { background: var(--forest); }
+        .fill-warn { background: #D97706; }
+        .fill-danger { background: #B91C1C; }
+
+        .entity-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 15px;
+            border-radius: 9999px;
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .pill-btn:hover { background: #FFFFFF; }
+
+        .pill-btn-mint {
+            background: var(--mint-bg);
+            color: var(--mint-ink);
+            border-color: transparent;
+            font-weight: 600;
+        }
+
+        .pill-btn-mint:hover { background: #CBE8D5; }
+
+        .pill-btn-forest {
+            background: var(--forest);
+            color: #FFFFFF;
+            border-color: transparent;
+            font-weight: 600;
+        }
+
+        .pill-btn-forest:hover { background: var(--forest-hover); }
+
+        /* Models Grid */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .model-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 16px 18px;
+        }
+
+        .model-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 8px 0 4px;
+        }
+
+        /* Assistant View (exact CampusDocs layout) */
+        .assistant-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .assistant-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .session-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9999px;
+            background: var(--mint-bg);
+            color: var(--mint-ink);
+            font-size: 12.5px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .session-select {
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.88);
+            color: var(--ink);
+            border-radius: 9999px;
+            padding: 7px 12px;
+            font-family: var(--sans);
+            font-size: 12.5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .chat-surface {
+            flex: 1;
+            min-height: 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 8px 28px rgba(24, 34, 28, 0.04);
+        }
+
+        .chat-empty {
+            margin: auto;
+            text-align: center;
+            max-width: 400px;
+            color: var(--muted);
+        }
+
+        .chat-empty h3 {
+            font-family: var(--serif);
+            font-size: 20px;
+            color: var(--ink);
+            margin: 0 0 6px;
+        }
+
+        .chat-empty p {
+            font-size: 13.5px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .msg-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .msg-row.user { justify-content: flex-end; }
+        .msg-row.ai { justify-content: flex-start; }
+
+        .bubble-user {
+            max-width: 72%;
+            background: var(--forest);
+            color: #FFFFFF;
+            padding: 12px 18px;
+            border-radius: 20px 20px 6px 20px;
+            font-size: 14px;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(27, 67, 50, 0.14);
+            white-space: pre-wrap;
+        }
+
+        .bubble-ai {
+            max-width: 82%;
+            background: #FFFFFF;
+            color: var(--ink);
+            border: 1px solid var(--card-border);
+            padding: 16px 20px;
+            border-radius: 20px 20px 20px 6px;
+            font-size: 14px;
+            line-height: 1.65;
+            box-shadow: 0 4px 14px rgba(24, 34, 28, 0.03);
+        }
+
+        .disclaimer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin: 10px 0 8px;
+        }
+
+        .chat-input-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(25, 38, 30, 0.14);
+            border-radius: 9999px;
+            padding: 7px 8px 7px 20px;
+            box-shadow: 0 6px 20px rgba(24, 34, 28, 0.05);
+        }
+
+        .chat-input-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: var(--sans);
+            font-size: 14px;
+            color: var(--ink);
+        }
+
+        .send-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            border: none;
+            background: var(--forest);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+            flex-shrink: 0;
+        }
+
+        .send-circle:hover:not(:disabled) {
+            background: var(--forest-hover);
+            transform: scale(1.03);
+        }
+
+        .send-circle:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal Nouvelle consommation */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 30, 24, 0.35);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            width: 100%;
+            max-width: 470px;
+            background: #FCFBF7;
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 26px 28px;
+            box-shadow: 0 20px 50px rgba(20, 30, 24, 0.18);
+        }
+
+        .modal-card h2 {
+            font-family: var(--serif);
+            font-size: 23px;
+            margin: 0 0 4px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full { grid-column: 1 / -1; }
+
+        .form-group label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(25, 38, 30, 0.14);
+            background: #FFFFFF;
+            font-family: var(--sans);
+            font-size: 13.5px;
+            color: var(--ink);
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--forest);
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .feedback-box.ok { display: block; background: var(--mint-bg); color: var(--mint-ink); }
+        .feedback-box.err { display: block; background: var(--rose-bg); color: var(--rose-ink); }
+
+        @media (max-width: 900px) {
+            .app-shell { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: static; }
+            .main { padding: 22px 18px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .models-grid { grid-template-columns: 1fr; }
+            .view-assistant.active { height: 78vh; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- Sidebar CampusDocs -->
+    <aside class="sidebar">
+        <div class="brand">PromptPulse</div>
+
+        <button class="primary-cta" id="openUsageModalBtn" type="button">
+            <span>+ Enregistrer un usage</span>
+        </button>
+
+        <nav class="nav-list">
+            <button class="nav-item active" data-view="dashboard" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+                </svg>
+                <span>Tableau de bord</span>
+            </button>
+
+            <button class="nav-item" data-view="usages" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1"/>
+                    <path d="M9 12h6M9 16h4"/>
+                </svg>
+                <span>Journal des usages</span>
+            </button>
+
+            <button class="nav-item" data-view="assistant" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
+                    <path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z"/>
+                </svg>
+                <span>Assistant</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>NovaStack Gouvernance</strong>
+            Ollama Qwen3 · Mémoire JDBC · Serveur MCP (8081)
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+        <!-- VUE 1 : TABLEAU DE BORD -->
+        <section id="view-dashboard" class="view active">
+            <div class="space-pill">Espace Gouvernance NovaStack</div>
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Tableau de bord</h1>
+                    <p class="page-subtitle">Suivi en temps réel des consommations, quotas mensuels et modèles LLM.</p>
+                </div>
+                <button class="pill-btn" id="refreshDashboardBtn" type="button">Actualiser</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Ingénieurs suivis</div>
+                    <div class="stat-value" id="statEngineers">—</div>
+                    <div class="stat-note">Équipes actives ce mois</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Modèles LLM</div>
+                    <div class="stat-value" id="statModels">—</div>
+                    <div class="stat-note">Fournisseurs configurés</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tokens consommés</div>
+                    <div class="stat-value" id="statTokens">—</div>
+                    <div class="stat-note">Entrée + sortie du mois</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Alertes quota (≥ 80%)</div>
+                    <div class="stat-value" id="statAlerts">—</div>
+                    <div class="stat-note">Proche limite ou atteint</div>
+                </div>
+            </div>
+
+            <div class="segmented-bar">
+                <div class="seg-tabs" id="quotaFilterTabs">
+                    <button class="seg-tab active" data-filter="all" type="button">Tous</button>
+                    <button class="seg-tab" data-filter="alert" type="button">En alerte</button>
+                    <button class="seg-tab" data-filter="normal" type="button">Normaux</button>
+                </div>
+                <div class="search-pill-wrap">
+                    <input type="text" id="engineerSearchInput" placeholder="Filtrer par nom ou équipe..." />
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">Quotas mensuels (<span id="engineersCount">0</span>)</h2>
+                        <p class="section-sub">Calcul automatique sur le mois calendaire en cours.</p>
+                    </div>
+                </div>
+                <div class="stack" id="engineersList"></div>
+            </div>
+
+            <div class="models-grid" id="modelsGrid"></div>
+        </section>
+
+        <!-- VUE 2 : JOURNAL DES USAGES -->
+        <section id="view-usages" class="view">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Journal des usages</h1>
+                    <p class="page-subtitle">Historique détaillé de chaque appel aux modèles IA.</p>
+                </div>
+            </div>
+
+            <div class="search-pill-wrap" style="margin-bottom: 16px; width: 100%; justify-content: space-between;">
+                <input type="text" id="usageSearchInput" style="width: 100%;" placeholder="Rechercher par ingénieur, modèle ou motif..." />
+                <button class="pill-btn pill-btn-forest" id="clearUsageFilterBtn" type="button">Tout voir</button>
+            </div>
+
+            <div class="segmented-bar" style="padding: 6px 10px;">
+                <div class="seg-tabs" id="usageModelTabs">
+                    <button class="seg-tab active" data-model="all" type="button">Tous les modèles</button>
+                </div>
+                <span class="section-sub" id="usagesCountLabel" style="padding-right: 10px;">0 enregistrements</span>
+            </div>
+
+            <div class="stack" id="usagesList"></div>
+        </section>
+
+        <!-- VUE 3 : ASSISTANT IA (Style exact CampusDocs) -->
+        <section id="view-assistant" class="view view-assistant">
+            <div class="assistant-header">
+                <div>
+                    <h1 class="page-title">Assistant</h1>
+                    <p class="page-subtitle">Interroge les données NovaStack avec mémoire conversationnelle et outils MCP.</p>
+                </div>
+                <div class="assistant-tools">
+                    <span class="session-pill" id="sessionStatusPill">Session active · 0 msg</span>
+                    <select class="session-select" id="sessionSelector" title="Changer de session"></select>
+                    <div class="seg-tabs" style="background: rgba(255,255,255,0.8); padding: 4px; border-radius: 9999px; border: 1px solid var(--card-border);">
+                        <button class="seg-tab active" id="modeAskBtn" type="button" style="padding: 5px 12px; font-size: 12.5px;">Complète</button>
+                        <button class="seg-tab" id="modeStreamBtn" type="button" style="padding: 5px 12px; font-size: 12.5px;">Streaming</button>
+                    </div>
+                    <button class="pill-btn" id="newSessionBtn" type="button">↻ Nouvelle session</button>
+                </div>
+            </div>
+
+            <div class="chat-surface" id="chatMessages">
+                <div class="chat-empty" id="chatEmptyState">
+                    <h3>Assistant PromptPulse</h3>
+                    <p>Pose une question sur la consommation de tokens, les quotas d'un ingénieur ou l'équipe NovaStack.</p>
+                </div>
+            </div>
+
+            <div class="disclaimer">⚠ L'IA peut se tromper. Vérifiez les données avec les quotas en temps réel.</div>
+
+            <form class="chat-input-bar" id="chatForm">
+                <input type="text" id="chatInput" autocomplete="off" placeholder="Pose ta question sur les quotas ou consommations..." />
+                <button class="send-circle" id="sendChatBtn" type="submit" aria-label="Envoyer">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </form>
+        </section>
+    </main>
+</div>
+
+<!-- Modal : Enregistrer une consommation -->
+<div class="modal-backdrop" id="usageModal">
+    <div class="modal-card">
+        <div class="section-head" style="margin-bottom: 4px;">
+            <h2>Enregistrer une consommation</h2>
+            <button class="pill-btn" id="closeUsageModalBtn" type="button" style="padding: 5px 12px;">✕</button>
+        </div>
+        <p class="section-sub">Ajoute une requête LLM et recalcule automatiquement le quota.</p>
+
+        <form id="usageForm">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label for="usageEngineer">Ingénieur</label>
+                    <select id="usageEngineer" required></select>
+                </div>
+                <div class="form-group full">
+                    <label for="usageModel">Modèle IA</label>
+                    <select id="usageModel" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="usageInputTokens">Tokens en entrée</label>
+                    <input type="number" id="usageInputTokens" min="1" value="500" required />
+                </div>
+                <div class="form-group">
+                    <label for="usageOutputTokens">Tokens en sortie</label>
+                    <input type="number" id="usageOutputTokens" min="1" value="500" required />
+                </div>
+                <div class="form-group full">
+                    <label for="usagePurpose">Motif d'utilisation</label>
+                    <input type="text" id="usagePurpose" placeholder="Ex. Code review, Debugging..." required />
+                </div>
+            </div>
+            <div class="feedback-box" id="usageFeedback"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+                <button class="pill-btn" id="cancelUsageModalBtn" type="button">Annuler</button>
+                <button class="primary-cta" type="submit" style="width: auto; padding: 10px 22px;">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const state = {
+        engineers: [],
+        quotas: {},
+        models: [],
+        usages: [],
+        quotaFilter: 'all',
+        usageModelFilter: 'all',
+        chatMode: 'ask',
+        activeSessionId: createSessionId(),
+        sessions: {}
+    };
+
+    function createSessionId() {
+        return 'session-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    state.sessions[state.activeSessionId] = [];
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatAiText(text) {
+        let safe = escapeHtml(text);
+        safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        return safe.replace(/\n/g, '<br>');
+    }
+
+    function fmtNum(n) {
+        return Number(n || 0).toLocaleString('fr-FR');
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('view-' + btn.dataset.view).classList.add('active');
+        });
+    });
+
+    // Chargement des données REST
+    async function loadAllData() {
+        try {
+            const [engRes, modRes, useRes] = await Promise.all([
+                fetch('/api/engineers'),
+                fetch('/api/models'),
+                fetch('/api/usages')
+            ]);
+
+            state.engineers = await engRes.json();
+            state.models = await modRes.json();
+            state.usages = await useRes.json();
+
+            const quotaResults = await Promise.all(
+                state.engineers.map(e => fetch(`/api/engineers/${e.id}/quota`).then(r => r.json()))
+            );
+            state.quotas = {};
+            quotaResults.forEach((q, idx) => {
+                const engId = q.engineerId ?? state.engineers[idx].id;
+                state.quotas[engId] = q;
+            });
+
+            renderDashboard();
+            renderUsages();
+            populateModalSelects();
+        } catch (err) {
+            console.error('Erreur chargement API:', err);
+        }
+    }
+
+    function getQuotaStats(eng) {
+        const q = state.quotas[eng.id] || {};
+        const used = Number(q.tokensUsed ?? q.consumedTokens ?? q.usedTokens ?? 0);
+        const remaining = Number(q.remainingTokens ?? 0);
+        const quota = Number(
+            q.monthlyTokenLimit ?? q.monthlyLimit ?? q.monthlyQuota ?? q.quota ??
+            eng.monthlyTokenLimit ?? eng.monthlyQuota ?? (used + remaining)
+        );
+        const pct = Number(q.usagePercentage ?? (quota > 0 ? (used * 100) / quota : 0));
+        const status = q.status || (quota > 0 && used >= quota ? 'Quota reached' : pct >= 80 ? 'Near limit' : 'Normal');
+        return { used, quota, remaining, pct, status };
+    }
+
+    function renderDashboard() {
+        const totalTokens = state.engineers.reduce((sum, e) => sum + getQuotaStats(e).used, 0);
+        const alerts = state.engineers.filter(e => getQuotaStats(e).pct >= 80).length;
+
+        document.getElementById('statEngineers').textContent = state.engineers.length;
+        document.getElementById('statModels').textContent = state.models.length;
+        document.getElementById('statTokens').textContent = fmtNum(totalTokens);
+        document.getElementById('statAlerts').textContent = alerts;
+
+        const search = document.getElementById('engineerSearchInput').value.trim().toLowerCase();
+        const filtered = state.engineers.filter(e => {
+            const st = getQuotaStats(e);
+            if (state.quotaFilter === 'alert' && st.pct < 80) return false;
+            if (state.quotaFilter === 'normal' && st.pct >= 80) return false;
+            if (!search) return true;
+            return (e.fullName || '').toLowerCase().includes(search) ||
+                (e.team || '').toLowerCase().includes(search);
+        });
+
+        document.getElementById('engineersCount').textContent = filtered.length;
+        const container = document.getElementById('engineersList');
+
+        container.innerHTML = filtered.map(eng => {
+            const st = getQuotaStats(eng);
+            const pctStr = Number.isInteger(st.pct) ? st.pct : st.pct.toFixed(1).replace('.0', '');
+            const isReached = (st.quota > 0 && st.used >= st.quota) || st.status === 'Quota reached';
+            const isNear = !isReached && (st.pct >= 80 || st.status === 'Near limit');
+            const statusClass = isReached ? 'badge-rose' : isNear ? 'badge-peach' : 'badge-mint';
+            const fillClass = isReached ? 'fill-danger' : isNear ? 'fill-warn' : 'fill-normal';
+            const widthPct = Math.min(100, Math.max(0, st.pct));
+            const rawModels = eng.models || eng.modelNames || eng.allowedModels || eng.llmModels || [];
+            const modelsList = rawModels.map(m => typeof m === 'string' ? m : (m.name || m.modelName || '')).filter(Boolean);
+
+            return `
+                <div class="entity-row">
+                    <div class="entity-main">
+                        <div class="entity-top">
+                            <span class="entity-name">${escapeHtml(eng.fullName)}</span>
+                            <span class="badge badge-lav">${escapeHtml(eng.team)}</span>
+                            <span class="badge ${statusClass}">${escapeHtml(st.status)} · ${pctStr}%</span>
+                            ${modelsList.map(m => `<span class="badge badge-sand">${escapeHtml(m)}</span>`).join('')}
+                        </div>
+                        <div class="quota-meta">
+                            <span>Consommation : <strong>${fmtNum(st.used)}</strong> / ${fmtNum(st.quota)} tokens</span>
+                            <span>Restants : ${fmtNum(st.remaining)}</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill ${fillClass}" style="width: ${widthPct}%"></div>
+                        </div>
+                    </div>
+                    <div class="entity-actions">
+                        <button class="pill-btn pill-btn-mint" type="button" onclick="openModalForEngineer(${eng.id})">
+                            + Ajouter usage
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('') || `<p class="section-sub">Aucun ingénieur ne correspond à ce filtre.</p>`;
+
+        document.getElementById('modelsGrid').innerHTML = state.models.map(m => `
+            <div class="model-card">
+                <span class="badge badge-lav">${escapeHtml(m.provider)}</span>
+                <div class="model-name">${escapeHtml(m.name)}</div>
+                <div class="section-sub">Coût estimé : $${Number(m.costPer1kTokens || 0).toFixed(4)} / 1k tokens</div>
+            </div>
+        `).join('');
+    }
+    function renderUsages() {
+        const tabsEl = document.getElementById('usageModelTabs');
+        const uniqueModels = [...new Set(state.usages.map(u => u.modelName).filter(Boolean))];
+        tabsEl.innerHTML = `<button class="seg-tab ${state.usageModelFilter === 'all' ? 'active' : ''}" data-model="all" type="button">Tous les modèles</button>` +
+            uniqueModels.map(m => `<button class="seg-tab ${state.usageModelFilter === m ? 'active' : ''}" data-model="${escapeHtml(m)}" type="button">${escapeHtml(m)}</button>`).join('');
+
+        tabsEl.querySelectorAll('.seg-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                state.usageModelFilter = tab.dataset.model;
+                renderUsages();
+            });
+        });
+
+        const q = document.getElementById('usageSearchInput').value.trim().toLowerCase();
+        const list = [...state.usages].reverse().filter(u => {
+            if (state.usageModelFilter !== 'all' && u.modelName !== state.usageModelFilter) return false;
+            if (!q) return true;
+            return (u.engineerName || '').toLowerCase().includes(q) ||
+                (u.modelName || '').toLowerCase().includes(q) ||
+                (u.purpose || '').toLowerCase().includes(q);
+        });
+
+        document.getElementById('usagesCountLabel').textContent = `${list.length} enregistrement(s)`;
+        document.getElementById('usagesList').innerHTML = list.map(u => {
+            const total = u.totalTokens ?? ((u.inputTokens || 0) + (u.outputTokens || 0));
+            const dateStr = u.createdAt ? new Date(u.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+            return `
+                <div class="entity-row">
+                    <div class="entity-main">
+                        <div class="entity-top">
+                            <span class="entity-name">${escapeHtml(u.purpose || 'Requête IA')}</span>
+                            <span class="badge badge-lav">${escapeHtml(u.engineerName)}</span>
+                            <span class="badge badge-mint">${escapeHtml(u.modelName)}</span>
+                        </div>
+                        <div class="section-sub">${escapeHtml(dateStr)}</div>
+                    </div>
+                    <div class="entity-actions">
+                        <span class="badge badge-sand">Entrée : ${fmtNum(u.inputTokens)}</span>
+                        <span class="badge badge-sand">Sortie : ${fmtNum(u.outputTokens)}</span>
+                        <span class="badge badge-peach">Total : ${fmtNum(total)}</span>
+                    </div>
+                </div>
+            `;
+        }).join('') || `<div class="glass-card"><p class="section-sub">Aucune consommation enregistrée pour ce filtre.</p></div>`;
+    }
+
+    // Modal Nouvelle consommation
+    const usageModal = document.getElementById('usageModal');
+    function populateModalSelects() {
+        document.getElementById('usageEngineer').innerHTML = state.engineers
+            .map(e => `<option value="${e.id}">${escapeHtml(e.fullName)} — ${escapeHtml(e.team)}</option>`)
+            .join('');
+        document.getElementById('usageModel').innerHTML = state.models
+            .map(m => `<option value="${m.id}">${escapeHtml(m.name)} (${escapeHtml(m.provider)})</option>`)
+            .join('');
+    }
+
+    window.openModalForEngineer = function(engineerId) {
+        document.getElementById('usageEngineer').value = engineerId;
+        document.getElementById('usageFeedback').className = 'feedback-box';
+        usageModal.classList.add('open');
+    };
+
+    document.getElementById('openUsageModalBtn').addEventListener('click', () => {
+        document.getElementById('usageFeedback').className = 'feedback-box';
+        usageModal.classList.add('open');
+    });
+    document.getElementById('closeUsageModalBtn').addEventListener('click', () => usageModal.classList.remove('open'));
+    document.getElementById('cancelUsageModalBtn').addEventListener('click', () => usageModal.classList.remove('open'));
+    usageModal.addEventListener('click', e => { if (e.target === usageModal) usageModal.classList.remove('open'); });
+
+    document.getElementById('usageForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const fb = document.getElementById('usageFeedback');
+        const payload = {
+            engineerId: Number(document.getElementById('usageEngineer').value),
+            modelId: Number(document.getElementById('usageModel').value),
+            inputTokens: Number(document.getElementById('usageInputTokens').value),
+            outputTokens: Number(document.getElementById('usageOutputTokens').value),
+            purpose: document.getElementById('usagePurpose').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/usages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || data.error || 'Erreur lors de l’enregistrement');
+
+            fb.textContent = `${fmtNum(payload.inputTokens + payload.outputTokens)} tokens enregistrés avec succès.`;
+            fb.className = 'feedback-box ok';
+            document.getElementById('usagePurpose').value = '';
+            await loadAllData();
+            setTimeout(() => usageModal.classList.remove('open'), 800);
+        } catch (err) {
+            fb.textContent = err.message;
+            fb.className = 'feedback-box err';
+        }
+    });
+
+    // Filtres Dashboard & Usages
+    document.querySelectorAll('#quotaFilterTabs .seg-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('#quotaFilterTabs .seg-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            state.quotaFilter = tab.dataset.filter;
+            renderDashboard();
+        });
+    });
+    document.getElementById('engineerSearchInput').addEventListener('input', renderDashboard);
+    document.getElementById('usageSearchInput').addEventListener('input', renderUsages);
+    document.getElementById('clearUsageFilterBtn').addEventListener('click', () => {
+        document.getElementById('usageSearchInput').value = '';
+        state.usageModelFilter = 'all';
+        renderUsages();
+    });
+    document.getElementById('refreshDashboardBtn').addEventListener('click', loadAllData);
+
+    // Assistant IA + Sessions + Streaming SSE corrigé
+    function updateSessionUi() {
+        const msgs = state.sessions[state.activeSessionId] || [];
+        document.getElementById('sessionStatusPill').textContent = `${state.activeSessionId} · ${msgs.length} msg`;
+
+        const sel = document.getElementById('sessionSelector');
+        sel.innerHTML = Object.keys(state.sessions).map(id => {
+            const count = state.sessions[id].length;
+            return `<option value="${id}" ${id === state.activeSessionId ? 'selected' : ''}>${id} (${count} msg)</option>`;
+        }).join('');
+    }
+
+    function renderChat() {
+        updateSessionUi();
+        const box = document.getElementById('chatMessages');
+        const msgs = state.sessions[state.activeSessionId] || [];
+
+        if (msgs.length === 0) {
+            box.innerHTML = `
+                <div class="chat-empty">
+                    <h3>Assistant PromptPulse</h3>
+                    <p>Pose une question sur la consommation de tokens, les quotas d'un ingénieur ou l'équipe NovaStack.</p>
+                </div>`;
+            return;
+        }
+
+        box.innerHTML = msgs.map(m => `
+            <div class="msg-row ${m.role}">
+                <div class="${m.role === 'user' ? 'bubble-user' : 'bubble-ai'}" id="${m.domId || ''}">
+                    ${m.role === 'user' ? escapeHtml(m.text) : (m.text ? formatAiText(m.text) : '<em>Réflexion en cours...</em>')}
+                </div>
+            </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('sessionSelector').addEventListener('change', e => {
+        state.activeSessionId = e.target.value;
+        renderChat();
+    });
+
+    document.getElementById('newSessionBtn').addEventListener('click', () => {
+        const newId = createSessionId();
+        state.sessions[newId] = [];
+        state.activeSessionId = newId;
+        renderChat();
+    });
+
+    document.getElementById('modeAskBtn').addEventListener('click', () => {
+        state.chatMode = 'ask';
+        document.getElementById('modeAskBtn').classList.add('active');
+        document.getElementById('modeStreamBtn').classList.remove('active');
+    });
+
+    document.getElementById('modeStreamBtn').addEventListener('click', () => {
+        state.chatMode = 'stream';
+        document.getElementById('modeStreamBtn').classList.add('active');
+        document.getElementById('modeAskBtn').classList.remove('active');
+    });
+
+    function parseSseBlock(block) {
+        const lines = block.split('\n').filter(l => l.startsWith('data:'));
+        if (lines.length === 0) return '';
+        // Enlève uniquement l'espace protocolaire après "data:" (6 chars), en gardant les vrais espaces du texte
+        return lines.map(l => (l.startsWith('data: ') ? l.slice(6) : l.slice(5))).join('\n');
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendChatBtn');
+        const question = input.value.trim();
+        if (!question) return;
+
+        const sessionId = state.activeSessionId;
+        const list = state.sessions[sessionId];
+        const aiDomId = 'ai-msg-' + Date.now();
+
+        list.push({ role: 'user', text: question });
+        const aiEntry = { role: 'ai', text: '', domId: aiDomId };
+        list.push(aiEntry);
+
+        input.value = '';
+        sendBtn.disabled = true;
+        renderChat();
+
+        try {
+            if (state.chatMode === 'ask') {
+                const res = await fetch('/api/ai/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, conversationId: sessionId })
+                });
+                const data = await res.json();
+                aiEntry.text = data.answer || 'Aucune réponse reçue.';
+                renderChat();
+            } else {
+                const url = `/api/ai/stream?question=${encodeURIComponent(question)}&conversationId=${encodeURIComponent(sessionId)}`;
+                const res = await fetch(url);
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let buffer = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+                    const events = buffer.split('\n\n');
+                    buffer = events.pop() || '';
+
+                    for (const evt of events) {
+                        const chunk = parseSseBlock(evt);
+                        if (chunk) {
+                            aiEntry.text += chunk;
+                            const el = document.getElementById(aiDomId);
+                            if (el) {
+                                el.innerHTML = formatAiText(aiEntry.text);
+                                const box = document.getElementById('chatMessages');
+                                box.scrollTop = box.scrollHeight;
+                            }
+                        }
+                    }
+                }
+                if (buffer.trim()) {
+                    aiEntry.text += parseSseBlock(buffer);
+                }
+                renderChat();
+            }
+        } catch (err) {
+            aiEntry.text = 'Erreur de communication avec le serveur : ' + err.message;
+            renderChat();
+        } finally {
+            sendBtn.disabled = false;
+            input.focus();
+        }
+    });
+
+    renderChat();
+    loadAllData();
+</script>
+</body>
+</html>
